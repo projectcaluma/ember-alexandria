@@ -29,6 +29,13 @@ alexandria:
       You do not have the rights to move the {count, plural, one {document "{documentTitle}"} other {documents}} to "{categoryName}".
       Would you like to copy {count, plural, one {it} other {them}} to "{categoryName}" instead?
 
+    sign-document: "While requesting the signature, an error occured. Please try again."
+    sign-timeout: "The signature was not confirmed in time. Please try again."
+    sign-expired: "The signature was not confirmed in time. If you confirmed it afterwards, it will appear in the history in a few minutes."
+    sign-rejected: "The signature was rejected."
+    sign-outdated: "The document was changed during signing. Please sign the latest version."
+    sign-failed: "The signature could not be added to the document."
+
   success:
     delete-document: "Document deleted successfully"
     upload-document: |-
@@ -40,6 +47,7 @@ alexandria:
     move-document: "{count, plural, one {Document} other {# documents}} moved successfully"
     copy-document: "{count, plural, one {Document} other {# documents}} copied successfully"
     convert-pdf: "Document converted successfully."
+    sign: "Document signed successfully."
 
   category-nav:
     all-files: "All documents"
@@ -92,6 +100,7 @@ alexandria:
       title: "Tags"
       add: "Add"
     version:
+      new: "New version"
       filename: "Filename"
       checksum: "Checksum"
     file-type: "Filetype"
@@ -114,3 +123,47 @@ alexandria:
 
   tag-filter:
     empty: "No tags..."
+
+  esign:
+    sign: "Sign"
+    title: "Signature"
+    waiting: "Waiting for the signature to be confirmed..."
+    registration-required: "You have to register with the signature provider first. Afterwards, start the signature again."
+    open-action-url: "Open"
+    close: "Close"
+    signer: "Name in the signature certificate"
+    signed: "Signed"
+    stamped: "Stamped"
+    invalid: "Not in current version"
+    status-since: "Status since"
+    request-title:
+      signature: "Signature request"
+      stamp: "Stamp request"
+    signature-help: "Signature contained in this version"
+    invalid-help: "The document was changed afterwards, the signature is no longer part of the current version."
+    replace:
+      title: "New version without signatures"
+      message: "The current version contains signatures or stamps. The new version will not contain them, they remain only in the previous versions."
+      cancel: "Cancel"
+      confirm: "Replace anyway"
+    history:
+      title: "Signatures in the current version"
+      created-here: "Only signatures created in this application are shown."
+      own-requests: "Only your own signature requests are shown."
+      none-current: "The current version no longer contains signatures."
+      changed: "Changed on {date} by {user}."
+    types:
+      stamp: "Stamp"
+      timestamp: "Timestamp"
+      advanced: "Advanced signature (AES)"
+      qualified: "Qualified signature (QES)"
+    status:
+      open: "Open"
+      requested: "Waiting for confirmation"
+      done: "Done"
+      expired: "Timed out, checking"
+      timeout: "Timed out"
+      rejected: "Rejected"
+      registration_required: "Registration required"
+      outdated: "Document changed"
+      failed: "Failed"

@@ -38,12 +38,12 @@
         </div>
       </td>
     {{else if (eq column "marks")}}
-      <td class="list-marks uk-flex {{concat 'document-list-item-' column}}">
-        {{#each @document.marks as |mark|}}
-          <div {{uk-tooltip mark.name}} data-test-document-mark={{mark.id}}>
-            <FaIcon @icon={{mark.icon}} @fixedWidth={{true}} />
-          </div>
-        {{/each}}
+      <td class="list-marks {{concat 'document-list-item-' column}}">
+        <DocumentMarks
+          @document={{@document}}
+          @fixedWidth={{true}}
+          class="uk-flex"
+        />
       </td>
     {{else if (eq column "link")}}
       <td class={{concat "document-list-item-" column}}>
