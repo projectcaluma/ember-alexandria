@@ -12,6 +12,8 @@ export default class CustomAlexandriaConfigService extends AlexandriaConfigServi
   enableWebDAV = true;
   enableOriginalDocumentFilename = true;
   enableSignatures = true;
+  // Must match `ALEXANDRIA_ESIGN_BACKEND`
+  signatureBackend = "local";
   stampMark = "stamp";
   additionalFileTypes = {
     json: {

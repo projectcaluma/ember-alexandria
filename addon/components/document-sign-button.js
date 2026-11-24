@@ -29,6 +29,14 @@ export default class DocumentSignButtonComponent extends Component {
     );
   }
 
+  // The legally required label and explanation of the signature level, a
+  // host may translate further backends
+  get hasSignatureLabel() {
+    return this.intl.exists(
+      `alexandria.esign.sign-label.${this.config.signatureBackend}`,
+    );
+  }
+
   // e.g. a registration link that has to be opened on the phone
   actionUrlQrCode = trackedFunction(this, async () => {
     const url = this.request?.actionUrl;
