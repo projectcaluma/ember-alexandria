@@ -126,6 +126,12 @@ alexandria:
 
   esign:
     sign: "Sign"
+    sign-label:
+      deepsign: "Sign (QES)"
+      local: "Sign (AES)"
+    sign-help:
+      deepsign: "Creates a qualified electronic signature (QES) according to ZertES. It is legally equivalent to a handwritten signature. You confirm the signature in the DeepID app."
+      local: "Development only: creates an advanced electronic signature (AES) with a self-signed certificate, without confirmation. It is not equivalent to a handwritten signature."
     title: "Signature"
     waiting: "Waiting for the signature to be confirmed..."
     registration-required: "You have to register with the signature provider first. Afterwards, start the signature again."

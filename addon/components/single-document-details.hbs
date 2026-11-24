@@ -266,7 +266,30 @@
           class="uk-width-1"
           data-test-sign
         >
-          {{t "alexandria.esign.sign"}}
+          {{#if this.hasSignatureLabel}}
+            {{t
+              (concat
+                "alexandria.esign.sign-label." this.config.signatureBackend
+              )
+            }}
+            {{! Legally required: the user must know which signature they create }}
+            <UkIcon
+              @icon="question"
+              @ratio={{0.7}}
+              class="uk-margin-small-left"
+              {{uk-tooltip
+                (t
+                  (concat
+                    "alexandria.esign.sign-help." this.config.signatureBackend
+                  )
+                )
+                pos="bottom"
+              }}
+              data-test-sign-help
+            />
+          {{else}}
+            {{t "alexandria.esign.sign"}}
+          {{/if}}
         </UkButton>
       </div>
     {{/if}}

@@ -59,6 +59,49 @@ module("Integration | Component | single-document-details", function (hooks) {
     assert.dom("[data-test-file-download-link]").exists();
   });
 
+  [
+    ["deepsign", "Sign (QES)", true],
+    ["local", "Sign (AES)", true],
+    ["other", "Sign", false],
+  ].forEach(([backend, label, help]) => {
+    test(`sign button with backend ${backend}`, async function (assert) {
+      const config = this.engine.lookup("service:alexandria-config");
+      config.enableSignatures = true;
+      config.signatureBackend = backend;
+      // Signature history
+      stub(this.engine.lookup("service:store"), "query").resolves([]);
+      const file = {
+        variant: "original",
+        name: "some-file.pdf",
+        download: { perform: fake() },
+        fileTypeInfo: { label: "PDF", icon: "file-pdf" },
+      };
+      this.selectedDocument = {
+        title: "Test",
+        category: { color: "#F00" },
+        latestFile: { value: file },
+        files: [file],
+        canSign: true,
+      };
+
+      await render(
+        hbs`<SingleDocumentDetails @document={{this.selectedDocument}} />`,
+        { owner: this.engine },
+      );
+
+      assert.dom("[data-test-sign]").hasText(label);
+      // Delete fits next to the sign button
+      assert
+        .dom("[data-test-delete-container]")
+        .doesNotHaveClass("uk-width-1-1");
+      if (help) {
+        assert.dom("[data-test-sign-help]").exists();
+      } else {
+        assert.dom("[data-test-sign-help]").doesNotExist();
+      }
+    });
+  });
+
   test("it resumes polling a running signature request", async function (assert) {
     this.engine.lookup("service:alexandria-config").enableSignatures = true;
     const request = {

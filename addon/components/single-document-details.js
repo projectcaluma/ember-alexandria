@@ -172,6 +172,14 @@ export default class SingleDocumentDetailsComponent extends Component {
     return url ? QRCode.toDataURL(url, { quality: 1 }) : null;
   });
 
+  // The legally required label and explanation of the signature level, a
+  // host may translate further backends
+  get hasSignatureLabel() {
+    return this.intl.exists(
+      `alexandria.esign.sign-label.${this.config.signatureBackend}`,
+    );
+  }
+
   get locale() {
     return this.intl.primaryLocale.split("-")[0];
   }

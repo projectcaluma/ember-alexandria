@@ -14,6 +14,9 @@ export default class AlexandriaConfigService extends Service {
   enableOriginalDocumentFilename = false;
   // Requires the alexandria esign module and the signature models in the host
   enableSignatures = false;
+  // Signature backend of alexandria, "local" or "deepsign", matching
+  // `ALEXANDRIA_ESIGN_BACKEND`. Selects the label of the sign button
+  signatureBackend = undefined;
   // Slug of the mark for documents to be stamped, its icon turns green once
   // the document is stamped
   stampMark = undefined;
