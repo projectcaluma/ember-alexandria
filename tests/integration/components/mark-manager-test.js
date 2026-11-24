@@ -30,6 +30,8 @@ module("Integration | Component | mark-manager", function (hooks) {
           },
         ],
         marks: [],
+        belongsTo: () => ({ value: () => null }),
+        hasMany: () => ({ ids: () => [] }),
         save: fake(),
       },
     ];

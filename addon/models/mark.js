@@ -21,4 +21,29 @@ export default class MarkModel extends LocalizedModel {
   get icon() {
     return this.config.markIcons[this.id];
   }
+
+  /**
+   * Whether documents in `category` may have this mark. Limited with
+   * `metainfo.categories` (slugs, all descendants included), checked by the
+   * backend.
+   */
+  allowsCategory(category) {
+    let allowed = this.metainfo?.categories;
+    if (!allowed?.length) {
+      return true;
+    }
+    if (!Array.isArray(allowed)) {
+      // `includes` on a string would match substrings of slugs
+      allowed = [allowed];
+    }
+
+    let current = category;
+    while (current) {
+      if (allowed.includes(current.id)) {
+        return true;
+      }
+      current = current.belongsTo("parent").value();
+    }
+    return false;
+  }
 }
