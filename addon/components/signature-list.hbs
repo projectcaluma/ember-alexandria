@@ -1,0 +1,58 @@
+{{! Signatures with type and signer, in the version history only marked once no longer valid }}
+<ul class="uk-list uk-list-collapse uk-margin-remove uk-text-small">
+  {{#each @signatures as |signature|}}
+    <li data-test-signature={{signature.id}} data-test-signature-entry>
+      <span
+        {{uk-tooltip (t "alexandria.esign.signature-help")}}
+        data-test-signature-icon
+      >
+        <FaIcon
+          @icon={{if (eq signature.kind "stamp") "stamp" "file-signature"}}
+        />
+      </span>
+      {{! In the version history, the version shows date and user }}
+      {{#unless @showValidity}}
+        <span data-test-signature-date>
+          {{format-date
+            signature.signedAt
+            month="2-digit"
+            day="2-digit"
+            year="numeric"
+            hour="2-digit"
+            minute="2-digit"
+          }}
+        </span>
+        {{await (resolve-user signature.createdByUser)}}
+      {{/unless}}
+      {{#if signature.displayType}}
+        {{t (concat "alexandria.esign.types." signature.displayType)}}
+      {{/if}}
+      {{#if signature.signerName}}
+        <span
+          {{uk-tooltip (t "alexandria.esign.signer")}}
+          data-test-signature-signer
+        >({{signature.signerName}})</span>
+      {{/if}}
+      {{! Only marked once no longer valid }}
+      {{#if (and @showValidity (not signature.isCurrent))}}
+        {{#let
+          (concat
+            (t "alexandria.esign.invalid")
+            ". "
+            (t "alexandria.esign.invalid-help")
+          )
+          as |invalidText|
+        }}
+          <span
+            class="uk-text-muted"
+            {{uk-tooltip invalidText}}
+            data-test-signature-invalid
+          >
+            <UkIcon @icon="history" @ratio={{0.8}} />
+            <span class="uk-hidden-visually">{{invalidText}}</span>
+          </span>
+        {{/let}}
+      {{/if}}
+    </li>
+  {{/each}}
+</ul>
