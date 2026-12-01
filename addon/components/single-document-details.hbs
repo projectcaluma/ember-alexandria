@@ -295,7 +295,13 @@
           {{~t "alexandria.esign.history.title"~}}
         </a>
         <div class="uk-accordion-content">
-          <SignatureRequestList @requests={{this.currentSignatures}} />
+          <p
+            class="uk-text-small uk-text-muted uk-margin-small"
+            data-test-current-signatures-created-here
+          >
+            {{t "alexandria.esign.history.created-here"}}
+          </p>
+          <SignatureList @signatures={{this.currentSignatures}} />
         </div>
       </li>
     {{/if}}
@@ -304,72 +310,119 @@
         {{~t "alexandria.document-details.version-history"~}}
       </a>
       <div class="uk-accordion-content">
+        {{#if this.config.enableSignatures}}
+          <p
+            class="uk-text-small uk-text-muted uk-margin-small"
+            data-test-history-own-requests
+          >
+            {{t "alexandria.esign.history.own-requests"}}
+          </p>
+        {{/if}}
         <ul class="uk-list uk-list-divider version-history">
-          {{#each (filter-by "variant" "original" @document.files) as |file|}}
-            <li data-test-file class="uk-flex">
-              <span class="uk-width-expand">
-                <span class="uk-margin-right">
-                  {{format-date
-                    file.createdAt
-                    month="2-digit"
-                    day="2-digit"
-                    year="numeric"
-                    hour="2-digit"
-                    minute="2-digit"
-                  }}
-                </span>
-                <br />
-                <span class="uk-width-expand">
-                  {{~await (resolve-user file.createdByUser)~}}
-                </span>
-                {{#let
-                  (filter-by "historyFileId" file.id this.historyEntries)
-                  as |requests|
-                }}
-                  {{#if requests.length}}
-                    <div
-                      class="uk-margin-small-top"
-                      data-test-signature-requests
-                    >
-                      <SignatureRequestList
-                        @requests={{requests}}
-                        @showValidity={{true}}
-                      />
-                    </div>
-                  {{/if}}
-                {{/let}}
-              </span>
-              <span class="uk-flex uk-flex-middle">
-                <UkIcon @icon="info" class="uk-icon-link" />
-                <div uk-dropdown pos="left-bottom">
-                  <p>
-                    <span class="uk-text-bold">{{t
-                        "alexandria.document-details.version.filename"
-                      }}</span>
+          {{#each this.historyEntries as |entry|}}
+            {{#if entry.isVersion}}
+              {{#let entry.file as |file|}}
+                <li data-test-file class="uk-flex">
+                  <span class="uk-width-expand">
+                    <span class="uk-margin-small-right">
+                      {{format-date
+                        file.createdAt
+                        month="2-digit"
+                        day="2-digit"
+                        year="numeric"
+                        hour="2-digit"
+                        minute="2-digit"
+                      }}
+                    </span>
+                    <span class="uk-text-bold">
+                      {{t "alexandria.document-details.version.new"}}
+                    </span>
                     <br />
-                    <span class="uk-text-break">{{file.name}}</span>
-                  </p>
-                  {{#if file.checksum}}
-                    <p>
-                      <span class="uk-text-bold">{{t
-                          "alexandria.document-details.version.checksum"
-                        }}</span>
-                      <br />
-                      <span class="uk-text-break">{{file.checksum}}</span>
-                    </p>
+                    {{~await (resolve-user file.createdByUser)~}}
+                    {{#if entry.signatures.length}}
+                      <div data-test-signature-requests>
+                        <SignatureList
+                          @signatures={{entry.signatures}}
+                          @showValidity={{true}}
+                        />
+                      </div>
+                    {{/if}}
+                  </span>
+                  <span class="uk-flex uk-flex-middle">
+                    <FileInfo @file={{file}} />
+                    <button
+                      type="button"
+                      class="uk-button uk-button-link uk-flex uk-flex-middle uk-margin-small-left"
+                      data-test-file-download-link
+                      {{on "click" file.download.perform}}
+                    >
+                      <UkIcon @icon="download" />
+                      <span hidden>{{t "alexandria.download"}}</span>
+                    </button>
+                  </span>
+                </li>
+              {{/let}}
+            {{else}}
+              {{#let entry.request as |request|}}
+                <li data-test-history-request={{request.id}} class="uk-flex">
+                  <span class="uk-width-expand">
+                    <span class="uk-margin-small-right">
+                      {{format-date
+                        request.createdAt
+                        month="2-digit"
+                        day="2-digit"
+                        year="numeric"
+                        hour="2-digit"
+                        minute="2-digit"
+                      }}
+                    </span>
+                    <span class="uk-text-bold">
+                      {{t
+                        (concat "alexandria.esign.request-title." request.kind)
+                      }}
+                    </span>
+                    <br />
+                    {{~await (resolve-user request.createdByUser)~}}
+                    <div class="uk-text-small">
+                      {{#if request.displayType}}
+                        {{t
+                          (concat "alexandria.esign.types." request.displayType)
+                        }}
+                      {{/if}}
+                      <span
+                        class="uk-label {{request.statusLabelClass}}"
+                        data-test-history-request-status
+                      >
+                        {{t (concat "alexandria.esign.status." request.status)}}
+                      </span>
+                      {{! Every poll saves a running request, the time is only
+                        meaningful once finished }}
+                      {{#unless request.isActive}}
+                        <span
+                          {{uk-tooltip (t "alexandria.esign.status-since")}}
+                          data-test-history-request-finished-at
+                        >
+                          {{format-date
+                            request.modifiedAt
+                            month="2-digit"
+                            day="2-digit"
+                            year="numeric"
+                            hour="2-digit"
+                            minute="2-digit"
+                          }}
+                        </span>
+                      {{/unless}}
+                    </div>
+                  </span>
+                  {{#if entry.file}}
+                    {{! The version the request was started on }}
+                    <span class="uk-flex uk-flex-middle">
+                      <FileInfo @file={{entry.file}} />
+                    </span>
                   {{/if}}
-                </div>
-                <button
-                  type="button"
-                  class="uk-button uk-button-link uk-flex uk-flex-middle uk-margin-small-left"
-                  data-test-file-download-link
-                  {{on "click" file.download.perform}}
-                >
-                  <UkIcon @icon="download" />
-                  <span hidden>{{t "alexandria.download"}}</span>
-                </button>
-              </span>
-            </li>
+                </li>
+              {{/let}}
+            {{/if}}
           {{/each}}
         </ul>
       </div>

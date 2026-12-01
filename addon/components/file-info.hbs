@@ -1,0 +1,23 @@
+{{! Info icon with the name and checksum of a file version }}
+<UkIcon @icon="info" class="uk-icon-link" data-test-file-info />
+<div uk-dropdown pos="left-bottom">
+  <p>
+    <span class="uk-text-bold">{{t
+        "alexandria.document-details.version.filename"
+      }}</span>
+    <br />
+    <span class="uk-text-break" data-test-file-info-name>{{@file.name}}</span>
+  </p>
+  {{#if @file.checksum}}
+    <p>
+      <span class="uk-text-bold">{{t
+          "alexandria.document-details.version.checksum"
+        }}</span>
+      <br />
+      <span
+        class="uk-text-break"
+        data-test-file-info-checksum
+      >{{@file.checksum}}</span>
+    </p>
+  {{/if}}
+</div>

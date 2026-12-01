@@ -57,6 +57,119 @@ module("Integration | Component | single-document-details", function (hooks) {
     assert.dom("[data-test-file-download-link]").exists();
   });
 
+  test("it resumes polling a running signature request", async function (assert) {
+    this.engine.lookup("service:alexandria-config").enableSignatures = true;
+    const request = {
+      id: "1",
+      isActive: true,
+      status: "requested",
+      reload: fake(() => {
+        // Confirmed in the meantime
+        request.isActive = false;
+        request.status = "done";
+      }),
+    };
+    stub(this.engine.lookup("service:store"), "query").callsFake((model) =>
+      Promise.resolve(model === "signature-request" ? [request] : []),
+    );
+    const success = stub(this.engine.lookup("service:notification"), "success");
+    const file = {
+      variant: "original",
+      name: "some-file.pdf",
+      download: { perform: fake() },
+      fileTypeInfo: { label: "PDF", icon: "file-pdf" },
+    };
+    this.selectedDocument = {
+      title: "Test",
+      category: { color: "#F00" },
+      latestFile: { value: file },
+      files: [file],
+      reload: fake.resolves(),
+      hasMany: () => ({ reload: fake.resolves() }),
+    };
+
+    await render(
+      hbs`<SingleDocumentDetails @document={{this.selectedDocument}} />`,
+      { owner: this.engine },
+    );
+
+    assert.ok(request.reload.calledOnce, "the request was polled");
+    assert.ok(success.calledOnce, "the signature is reported");
+    assert.ok(this.selectedDocument.reload.called, "the document was reloaded");
+  });
+
+  test("it shows versions and own requests as history", async function (assert) {
+    this.engine.lookup("service:alexandria-config").enableSignatures = true;
+    const original = {
+      id: "original",
+      variant: "original",
+      name: "decision.pdf",
+      checksum: "sha256:original",
+      createdAt: new Date(2026, 11, 1, 16, 0),
+      download: { perform: fake() },
+      fileTypeInfo: { label: "PDF", icon: "file-pdf" },
+    };
+    const signed = {
+      ...original,
+      id: "signed",
+      checksum: "sha256:signed",
+      createdAt: new Date(2026, 11, 1, 16, 10),
+    };
+    const signature = {
+      id: "signature",
+      kind: "signature",
+      isCurrent: true,
+      historyFileId: "signed",
+    };
+    const request = {
+      id: "request",
+      kind: "signature",
+      status: "done",
+      isActive: false,
+      statusLabelClass: "uk-label-success",
+      fileId: "original",
+      createdAt: new Date(2026, 11, 1, 16, 5),
+      modifiedAt: new Date(2026, 11, 1, 16, 9),
+    };
+    stub(this.engine.lookup("service:store"), "query").callsFake((model) =>
+      Promise.resolve(model === "signature" ? [signature] : [request]),
+    );
+    this.selectedDocument = {
+      title: "Test",
+      category: { color: "#F00" },
+      latestFile: { value: signed },
+      files: [signed, original],
+    };
+
+    await render(
+      hbs`<SingleDocumentDetails @document={{this.selectedDocument}} />`,
+      { owner: this.engine },
+    );
+
+    // Newest first: signed version, request, original version
+    const entries = [...this.element.querySelectorAll(".version-history > li")];
+    assert.deepEqual(
+      entries.map((entry) =>
+        entry.hasAttribute("data-test-history-request") ? "request" : "version",
+      ),
+      ["version", "request", "version"],
+    );
+    assert
+      .dom(entries[0].querySelector("[data-test-signature='signature']"))
+      .exists("the signature is shown at the version it created");
+    assert
+      .dom("[data-test-history-request-status]")
+      .hasText("Done", "the request is its own event with its result");
+    assert
+      .dom("[data-test-history-request-finished-at]")
+      .hasText("12/01/2026, 04:09 PM", "finished requests show when");
+    assert.dom("[data-test-history-own-requests]").exists();
+    // The version the request was started on
+    assert
+      .dom(entries[1].querySelector("[data-test-file-info-checksum]"))
+      .hasText("sha256:original");
+  });
+
   test("delete document", async function (assert) {
     const router = this.engine.lookup("service:router");
 

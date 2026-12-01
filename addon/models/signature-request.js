@@ -39,12 +39,6 @@ export default class SignatureRequestModel extends Model {
     return this.belongsTo("file").id();
   }
 
-  // Version the request belongs to in the history: the version it created,
-  // or the version it was started on while not done
-  get historyFileId() {
-    return this.belongsTo("signedFile").id() ?? this.fileId;
-  }
-
   get statusLabelClass() {
     if (this.status === "done") {
       return "uk-label-success";

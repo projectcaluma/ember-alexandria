@@ -55,7 +55,28 @@ export default class SingleDocumentDetailsComponent extends Component {
       this.store.query("signature", { filter }),
       this.store.query("signature-request", { filter }),
     ]);
+    // e.g. after a reload while waiting for the confirmation
+    const running = [...requests].find((request) => request.isActive);
+    if (running && !this.signDocument.isRunning) {
+      this.resumePolling.perform(running);
+    }
     return { signatures: [...signatures], requests: [...requests] };
+  });
+
+  // Keeps polling a running request of the user without the dialog, so the
+  // result is shown right away instead of after the cleanup task
+  resumePolling = task({ drop: true }, async (request) => {
+    try {
+      while (request.isActive) {
+        // eslint-disable-next-line no-await-in-loop
+        await timeout(SIGNATURE_POLL_INTERVAL);
+        // eslint-disable-next-line no-await-in-loop
+        await request.reload();
+      }
+      await this.finishSignature(request.status);
+    } catch (error) {
+      new ErrorHandler(this, error).notify("alexandria.errors.sign-document");
+    }
   });
 
   // Reload everything a signature action changes: the new version, the
@@ -70,20 +91,41 @@ export default class SingleDocumentDetailsComponent extends Component {
     return this.signatureHistory.value?.signatures ?? [];
   }
 
-  // Finished requests are shown by their signature. The running request is
-  // shown while polling, before the history is reloaded.
-  get unfinishedRequests() {
+  // The user's signature requests, the running one also before the history
+  // is reloaded
+  get requests() {
     const requests = this.signatureHistory.value?.requests ?? [];
     const running = this.signatureRequest;
-    const all =
-      running && !running.isNew && !requests.includes(running)
-        ? [...requests, running]
-        : requests;
-    return all.filter((request) => request.status !== "done");
+    return running && !running.isNew && !requests.includes(running)
+      ? [...requests, running]
+      : requests;
   }
 
+  historyFiles = trackedFunction(this, async () => {
+    const files = await this.args.document.files;
+    return [...(files ?? [])].filter((file) => file.variant === "original");
+  });
+
+  // Log of the document, newest first: versions with the signatures they
+  // contain and the user's signature requests as events of their own
   get historyEntries() {
-    return [...this.signatures, ...this.unfinishedRequests].sort(
+    const files = this.historyFiles.value ?? [];
+    const versions = files.map((file) => ({
+      isVersion: true,
+      createdAt: file.createdAt,
+      file,
+      signatures: this.signatures.filter(
+        (signature) => signature.historyFileId === file.id,
+      ),
+    }));
+    const requests = this.requests.map((request) => ({
+      isVersion: false,
+      createdAt: request.createdAt,
+      request,
+      // The version it was started on
+      file: files.find((file) => file.id === request.fileId),
+    }));
+    return [...versions, ...requests].sort(
       (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
     );
   }
@@ -299,8 +341,25 @@ export default class SingleDocumentDetailsComponent extends Component {
     this.signatureRequest = null;
   }
 
+  // Shows the result of a finished request and reloads what it changed
+  async finishSignature(status) {
+    // Finished in any way: the history and, if done, the versions changed
+    await this.refreshSignatures();
+    if (status === "done") {
+      await this.args.refreshDocumentList?.();
+      this.resetSignDialog();
+      this.notification.success(this.intl.t("alexandria.success.sign"));
+    } else if (status !== "registration_required") {
+      // registration_required keeps the dialog open to show the link
+      this.resetSignDialog();
+      this.notification.danger(this.intl.t(`alexandria.errors.sign-${status}`));
+    }
+  }
+
   signDocument = task({ drop: true }, async (event) => {
     event?.preventDefault();
+    // The dialog polls from here on
+    this.resumePolling.cancelAll();
     try {
       const file = this.args.document.latestFile.value;
 
@@ -335,20 +394,7 @@ export default class SingleDocumentDetailsComponent extends Component {
         await this.signatureRequest.reload();
       }
 
-      const status = this.signatureRequest.status;
-      // Finished in any way: the history and, if done, the versions changed
-      await this.refreshSignatures();
-      if (status === "done") {
-        await this.args.refreshDocumentList?.();
-        this.resetSignDialog();
-        this.notification.success(this.intl.t("alexandria.success.sign"));
-      } else if (status !== "registration_required") {
-        // registration_required keeps the dialog open to show the link
-        this.resetSignDialog();
-        this.notification.danger(
-          this.intl.t(`alexandria.errors.sign-${status}`),
-        );
-      }
+      await this.finishSignature(this.signatureRequest.status);
     } catch (error) {
       this.signatureRequest?.rollbackAttributes();
       this.resetSignDialog();

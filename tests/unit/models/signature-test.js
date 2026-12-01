@@ -11,13 +11,11 @@ module("Unit | Model | signature", function (hooks) {
     assert.ok(model);
   });
 
-  test("it is shown in the history like a finished request", function (assert) {
+  test("it belongs to the version it created", function (assert) {
     const store = this.owner.lookup("service:store");
     const file = store.createRecord("file", { id: "1" });
     const signature = store.createRecord("signature", { file });
 
-    assert.strictEqual(signature.status, "done");
-    assert.strictEqual(signature.statusLabelClass, "uk-label-success");
     assert.strictEqual(signature.historyFileId, "1");
   });
 });

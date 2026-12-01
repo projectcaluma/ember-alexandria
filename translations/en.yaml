@@ -100,6 +100,7 @@ alexandria:
       title: "Tags"
       add: "Add"
     version:
+      new: "New version"
       filename: "Filename"
       checksum: "Checksum"
     file-type: "Filetype"
@@ -134,6 +135,11 @@ alexandria:
     signed: "Signed"
     stamped: "Stamped"
     invalid: "No longer valid"
+    status-since: "Status since"
+    request-title:
+      signature: "Signature request"
+      stamp: "Stamp request"
+    signature-help: "Signature contained in this version"
     invalid-help: "The document was changed afterwards, the signature is no longer part of the current version."
     replace:
       title: "Signatures will be invalidated"
@@ -141,7 +147,9 @@ alexandria:
       cancel: "Cancel"
       confirm: "Replace anyway"
     history:
-      title: "Signatures created in this application"
+      title: "Signatures in the current version"
+      created-here: "Only signatures created in this application are shown."
+      own-requests: "Only your own signature requests are shown."
     types:
       stamp: "Stamp"
       timestamp: "Timestamp"

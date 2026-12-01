@@ -21,16 +21,6 @@ export default class SignatureModel extends Model {
   @belongsTo("signature-request", { inverse: null, async: true })
   signatureRequest;
 
-  // Shown in the history like a finished signature request
-
-  get status() {
-    return "done";
-  }
-
-  get statusLabelClass() {
-    return "uk-label-success";
-  }
-
   get displayType() {
     return displayType(this);
   }
