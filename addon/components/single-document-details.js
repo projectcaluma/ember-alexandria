@@ -76,6 +76,8 @@ export default class SingleDocumentDetailsComponent extends Component {
       await this.finishSignature(request.status);
     } catch (error) {
       new ErrorHandler(this, error).notify("alexandria.errors.sign-document");
+      // The request may have ended in the meantime (e.g. `failed`)
+      await this.refreshSignaturesQuietly();
     }
   });
 
@@ -85,6 +87,15 @@ export default class SingleDocumentDetailsComponent extends Component {
     await this.args.document.reload();
     await this.args.document.hasMany("files").reload();
     await this.signatureHistory.retry();
+  }
+
+  // After an error, the reload must not replace the error shown to the user
+  async refreshSignaturesQuietly() {
+    try {
+      await this.refreshSignatures();
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   get signatures() {
@@ -399,6 +410,8 @@ export default class SingleDocumentDetailsComponent extends Component {
       this.signatureRequest?.rollbackAttributes();
       this.resetSignDialog();
       new ErrorHandler(this, error).notify("alexandria.errors.sign-document");
+      // The request may have been created and ended (e.g. `failed`)
+      await this.refreshSignaturesQuietly();
     }
   });
 }

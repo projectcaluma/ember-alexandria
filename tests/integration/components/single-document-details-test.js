@@ -170,6 +170,43 @@ module("Integration | Component | single-document-details", function (hooks) {
       .hasText("sha256:original");
   });
 
+  test("it reloads the history after a failed signature", async function (assert) {
+    this.engine.lookup("service:alexandria-config").enableSignatures = true;
+    const store = this.engine.lookup("service:store");
+    stub(store, "query").resolves([]);
+    stub(store, "peekAll").returns([]);
+    stub(store, "createRecord").returns({
+      // e.g. the PDF can't be signed, the request ended as `failed`
+      save: fake.rejects(new Error("400")),
+      rollbackAttributes: fake(),
+    });
+    stub(this.engine.lookup("service:notification"), "danger");
+    const file = {
+      id: "1",
+      variant: "original",
+      name: "some-file.pdf",
+      download: { perform: fake() },
+      fileTypeInfo: { label: "PDF", icon: "file-pdf" },
+    };
+    this.selectedDocument = {
+      title: "Test",
+      category: { color: "#F00" },
+      latestFile: { value: file },
+      files: [file],
+      canSign: true,
+      reload: fake.resolves(),
+      hasMany: () => ({ reload: fake.resolves() }),
+    };
+
+    await render(
+      hbs`<SingleDocumentDetails @document={{this.selectedDocument}} />`,
+      { owner: this.engine },
+    );
+    await click("[data-test-sign]");
+
+    assert.ok(this.selectedDocument.reload.called, "the history was reloaded");
+  });
+
   test("delete document", async function (assert) {
     const router = this.engine.lookup("service:router");
 
