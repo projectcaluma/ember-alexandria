@@ -271,22 +271,37 @@
       </div>
     {{/if}}
 
-    <div
-      class={{if this.deleteButtonFullWidth "uk-width-1-1"}}
-      data-test-delete-container
-    >
-      <DocumentDeleteButton @docsToDelete={{@document}} as |showDialog|>
-        <UkButton
-          data-test-delete
-          @size="small"
-          @color="danger"
-          class="uk-width-1"
-          {{on "click" showDialog}}
-        >
-          {{t "alexandria.delete"}}
-        </UkButton>
-      </DocumentDeleteButton>
-    </div>
+    {{! Static classes only: uk-grid adds its own classes to the cells, a
+      bound class would remove them and the grid measures in a loop }}
+    {{#if this.deleteButtonFullWidth}}
+      <div class="uk-width-1-1" data-test-delete-container>
+        <DocumentDeleteButton @docsToDelete={{@document}} as |showDialog|>
+          <UkButton
+            data-test-delete
+            @size="small"
+            @color="danger"
+            class="uk-width-1"
+            {{on "click" showDialog}}
+          >
+            {{t "alexandria.delete"}}
+          </UkButton>
+        </DocumentDeleteButton>
+      </div>
+    {{else}}
+      <div data-test-delete-container>
+        <DocumentDeleteButton @docsToDelete={{@document}} as |showDialog|>
+          <UkButton
+            data-test-delete
+            @size="small"
+            @color="danger"
+            class="uk-width-1"
+            {{on "click" showDialog}}
+          >
+            {{t "alexandria.delete"}}
+          </UkButton>
+        </DocumentDeleteButton>
+      </div>
+    {{/if}}
   </div>
 
   <hr />
