@@ -1,0 +1,44 @@
+{{#if this.hasContent}}
+  <div ...attributes>
+    {{#each @document.marks as |mark|}}
+      {{#if (this.isStampedMark mark)}}
+        <div
+          class="uk-text-success"
+          {{uk-tooltip (t "alexandria.esign.stamped")}}
+          data-test-document-mark={{mark.id}}
+          data-test-document-stamped
+        >
+          <FaIcon @icon={{mark.icon}} @fixedWidth={{@fixedWidth}} />
+        </div>
+      {{else}}
+        <div {{uk-tooltip mark.name}} data-test-document-mark={{mark.id}}>
+          <FaIcon @icon={{mark.icon}} @fixedWidth={{@fixedWidth}} />
+        </div>
+      {{/if}}
+    {{/each}}
+    {{! Signatures created in alexandria, not marks set by users }}
+    {{#if
+      (and
+        this.signaturesEnabled
+        @document.isStamped
+        (not @document.isMarkedForStamp)
+      )
+    }}
+      <div
+        class="uk-text-success"
+        {{uk-tooltip (t "alexandria.esign.stamped")}}
+        data-test-document-stamped
+      >
+        <FaIcon @icon="stamp" @fixedWidth={{@fixedWidth}} />
+      </div>
+    {{/if}}
+    {{#if (and this.signaturesEnabled @document.isSigned)}}
+      <div
+        {{uk-tooltip (t "alexandria.esign.signed")}}
+        data-test-document-signed
+      >
+        <FaIcon @icon="file-signature" @fixedWidth={{@fixedWidth}} />
+      </div>
+    {{/if}}
+  </div>
+{{/if}}
