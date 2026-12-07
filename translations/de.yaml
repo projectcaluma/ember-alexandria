@@ -132,7 +132,7 @@ alexandria:
     signer: "Name im Signaturzertifikat"
     signed: "Signiert"
     stamped: "Gestempelt"
-    invalid: "Nicht mehr gültig"
+    invalid: "Nicht in aktueller Version"
     status-since: "Status seit"
     request-title:
       signature: "Signaturanfrage"
@@ -140,14 +140,16 @@ alexandria:
     signature-help: "In dieser Version enthaltene Signatur"
     invalid-help: "Das Dokument wurde danach geändert, die Signatur ist nicht mehr Teil der aktuellen Version."
     replace:
-      title: "Signaturen werden ungültig"
-      message: "Die aktuelle Version enthält Signaturen oder Stempel. Diese sind nicht Teil der neuen Version und werden als nicht mehr gültig markiert."
+      title: "Neue Version ohne Signaturen"
+      message: "Die aktuelle Version enthält Signaturen oder Stempel. Die neue Version enthält sie nicht mehr, sie bleiben nur in den bisherigen Versionen erhalten."
       cancel: "Abbrechen"
       confirm: "Trotzdem ersetzen"
     history:
       title: "Signaturen in der aktuellen Version"
       created-here: "Es werden nur in dieser Anwendung erstellte Signaturen angezeigt."
       own-requests: "Es werden nur Ihre eigenen Signaturanfragen angezeigt."
+      none-current: "Die aktuelle Version enthält keine Signaturen mehr."
+      changed: "Geändert am {date} von {user}."
     types:
       stamp: "Stempel"
       timestamp: "Zeitstempel"

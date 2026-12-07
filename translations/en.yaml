@@ -134,7 +134,7 @@ alexandria:
     signer: "Name in the signature certificate"
     signed: "Signed"
     stamped: "Stamped"
-    invalid: "No longer valid"
+    invalid: "Not in current version"
     status-since: "Status since"
     request-title:
       signature: "Signature request"
@@ -142,14 +142,16 @@ alexandria:
     signature-help: "Signature contained in this version"
     invalid-help: "The document was changed afterwards, the signature is no longer part of the current version."
     replace:
-      title: "Signatures will be invalidated"
-      message: "The current version contains signatures or stamps. They are not part of the new version and will be marked as no longer valid."
+      title: "New version without signatures"
+      message: "The current version contains signatures or stamps. The new version will not contain them, they remain only in the previous versions."
       cancel: "Cancel"
       confirm: "Replace anyway"
     history:
       title: "Signatures in the current version"
       created-here: "Only signatures created in this application are shown."
       own-requests: "Only your own signature requests are shown."
+      none-current: "The current version no longer contains signatures."
+      changed: "Changed on {date} by {user}."
     types:
       stamp: "Stamp"
       timestamp: "Timestamp"

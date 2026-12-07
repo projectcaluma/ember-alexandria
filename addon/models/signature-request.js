@@ -5,6 +5,19 @@ import { displayType } from "ember-alexandria/utils/signature";
 // Statuses in which the backend still waits for the signature provider
 export const ACTIVE_STATUSES = ["open", "requested"];
 
+const STATUS_ICONS = {
+  open: "clock",
+  requested: "clock",
+  registration_required: "user",
+  // Checked once more at the provider
+  expired: "future",
+  timeout: "close-circle",
+  rejected: "ban",
+  outdated: "file-edit",
+  failed: "warning",
+  done: "check",
+};
+
 export default class SignatureRequestModel extends Model {
   @attr kind; // signature or stamp
   @attr signatureType;
@@ -13,7 +26,6 @@ export default class SignatureRequestModel extends Model {
   @attr actionUrl;
   @attr providerStatus;
   @attr isCurrent; // false once the file changed unrelated to signatures
-  @attr signerName; // name in the certificate, may differ from the user
 
   @attr createdAt;
   @attr createdByUser;
@@ -22,9 +34,7 @@ export default class SignatureRequestModel extends Model {
   @attr modifiedByUser;
   @attr modifiedByGroup;
 
-  @belongsTo("file", { inverse: null, async: true }) file;
-  // New version created by the signature, unset until done
-  @belongsTo("file", { inverse: null, async: true }) signedFile;
+  @belongsTo("file", { inverse: null, async: true }) sourceFile;
 
   get isActive() {
     return ACTIVE_STATUSES.includes(this.status);
@@ -35,14 +45,22 @@ export default class SignatureRequestModel extends Model {
   }
 
   // Without loading the file
-  get fileId() {
-    return this.belongsTo("file").id();
+  get sourceFileId() {
+    return this.belongsTo("sourceFile").id();
   }
 
-  get statusLabelClass() {
+  // UIkit icon, the status text is shown on hover
+  get statusIcon() {
+    return STATUS_ICONS[this.status] ?? "question";
+  }
+
+  get statusTextClass() {
     if (this.status === "done") {
-      return "uk-label-success";
+      return "uk-text-success";
     }
-    return this.isActive ? "uk-label-warning" : "uk-label-danger";
+    // registration_required waits for the user
+    return this.isActive || this.status === "registration_required"
+      ? "uk-text-warning"
+      : "uk-text-danger";
   }
 }

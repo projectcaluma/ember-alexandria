@@ -28,7 +28,10 @@ export default class StampDecisionDocumentsComponent extends Component {
 
         // Finished right away, the response is already done
         await this.store
-          .createRecord("signature-request", { file, kind: "stamp" })
+          .createRecord("signature-request", {
+            sourceFile: file,
+            kind: "stamp",
+          })
           .save();
       }),
     );

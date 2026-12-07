@@ -14,7 +14,7 @@
       {{#unless @showValidity}}
         <span data-test-signature-date>
           {{format-date
-            signature.createdAt
+            signature.signedAt
             month="2-digit"
             day="2-digit"
             year="numeric"
@@ -35,13 +35,23 @@
       {{/if}}
       {{! Only marked once no longer valid }}
       {{#if (and @showValidity (not signature.isCurrent))}}
-        <span
-          class="uk-label"
-          {{uk-tooltip (t "alexandria.esign.invalid-help")}}
-          data-test-signature-invalid
-        >
-          {{t "alexandria.esign.invalid"}}
-        </span>
+        {{#let
+          (concat
+            (t "alexandria.esign.invalid")
+            ". "
+            (t "alexandria.esign.invalid-help")
+          )
+          as |invalidText|
+        }}
+          <span
+            class="uk-text-muted"
+            {{uk-tooltip invalidText}}
+            data-test-signature-invalid
+          >
+            <UkIcon @icon="history" @ratio={{0.8}} />
+            <span class="uk-hidden-visually">{{invalidText}}</span>
+          </span>
+        {{/let}}
       {{/if}}
     </li>
   {{/each}}

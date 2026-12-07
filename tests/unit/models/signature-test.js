@@ -14,8 +14,8 @@ module("Unit | Model | signature", function (hooks) {
   test("it belongs to the version it created", function (assert) {
     const store = this.owner.lookup("service:store");
     const file = store.createRecord("file", { id: "1" });
-    const signature = store.createRecord("signature", { file });
+    const signature = store.createRecord("signature", { signedFile: file });
 
-    assert.strictEqual(signature.historyFileId, "1");
+    assert.strictEqual(signature.signedFileId, "1");
   });
 });

@@ -37,7 +37,10 @@ export default class AlexandriaDocumentsService extends Service {
       this.router.externalRouter?.currentRoute?.queryParams?.document;
     if (documentQueryParam) {
       documentQueryParam.split(",").map(async (id) => {
-        this.selectDocument(await this.store.findRecord("document", id));
+        // Files included, the details would fetch each one on its own
+        this.selectDocument(
+          await this.store.findRecord("document", id, { include: "files" }),
+        );
       });
     }
   }

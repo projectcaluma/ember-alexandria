@@ -257,7 +257,7 @@
         {{~t "alexandria.document-details.replace"~}}
       </button>
     </div>
-    {{#if (and this.config.enableSignatures @document.canSign)}}
+    {{#if this.displaySignButton}}
       <div>
         <UkButton
           @size="small"
@@ -271,7 +271,10 @@
       </div>
     {{/if}}
 
-    <div class="uk-width-1-1">
+    <div
+      class={{if this.deleteButtonFullWidth "uk-width-1-1"}}
+      data-test-delete-container
+    >
       <DocumentDeleteButton @docsToDelete={{@document}} as |showDialog|>
         <UkButton
           data-test-delete
@@ -289,35 +292,71 @@
   <hr />
 
   <ul uk-accordion="multiple: true">
-    {{#if this.currentSignatures.length}}
+    {{! Also without current signatures, so the change is noticed }}
+    {{#if this.signatures.length}}
       <li class="uk-open" data-test-current-signatures>
         <a class="uk-accordion-title" href="#">
-          {{~t "alexandria.esign.history.title"~}}
-        </a>
-        <div class="uk-accordion-content">
-          <p
-            class="uk-text-small uk-text-muted uk-margin-small"
+          {{t "alexandria.esign.history.title"}}
+          <span
+            class="uk-text-muted"
+            {{uk-tooltip (t "alexandria.esign.history.created-here")}}
             data-test-current-signatures-created-here
           >
-            {{t "alexandria.esign.history.created-here"}}
-          </p>
-          <SignatureList @signatures={{this.currentSignatures}} />
+            <UkIcon @icon="info" @ratio={{0.8}} />
+            <span class="uk-hidden-visually">
+              {{t "alexandria.esign.history.created-here"}}
+            </span>
+          </span>
+        </a>
+        <div class="uk-accordion-content">
+          {{#if this.currentSignatures.length}}
+            <SignatureList @signatures={{this.currentSignatures}} />
+          {{else}}
+            <p
+              class="uk-text-small uk-text-warning uk-margin-remove"
+              data-test-no-current-signatures
+            >
+              {{t "alexandria.esign.history.none-current"}}
+              {{#let this.invalidatingVersion as |version|}}
+                {{#if version}}
+                  <span data-test-invalidating-version>
+                    {{t
+                      "alexandria.esign.history.changed"
+                      date=(format-date
+                        version.createdAt
+                        month="2-digit"
+                        day="2-digit"
+                        year="numeric"
+                        hour="2-digit"
+                        minute="2-digit"
+                      )
+                      user=(await (resolve-user version.createdByUser))
+                    }}
+                  </span>
+                {{/if}}
+              {{/let}}
+            </p>
+          {{/if}}
         </div>
       </li>
     {{/if}}
     <li class="uk-open">
       <a class="uk-accordion-title" href="#">
-        {{~t "alexandria.document-details.version-history"~}}
-      </a>
-      <div class="uk-accordion-content">
+        {{t "alexandria.document-details.version-history"}}
         {{#if this.config.enableSignatures}}
-          <p
-            class="uk-text-small uk-text-muted uk-margin-small"
+          <span
+            class="uk-text-muted"
+            {{uk-tooltip (t "alexandria.esign.history.own-requests")}}
             data-test-history-own-requests
           >
-            {{t "alexandria.esign.history.own-requests"}}
-          </p>
+            <UkIcon @icon="info" @ratio={{0.8}} />
+            <span class="uk-hidden-visually">
+              {{t "alexandria.esign.history.own-requests"}}
+            </span>
+          </span>
         {{/if}}
+      </a>
+      <div class="uk-accordion-content">
         <ul class="uk-list uk-list-divider version-history">
           {{#each this.historyEntries as |entry|}}
             {{#if entry.isVersion}}
@@ -334,8 +373,20 @@
                         minute="2-digit"
                       }}
                     </span>
-                    <span class="uk-text-bold">
-                      {{t "alexandria.document-details.version.new"}}
+                    {{! Why the version exists, a new version without
+                      signature invalidates the signatures before it }}
+                    <span class="uk-text-bold" data-test-version-label>
+                      {{#if entry.kind}}
+                        {{t
+                          (if
+                            (eq entry.kind "stamp")
+                            "alexandria.esign.stamped"
+                            "alexandria.esign.signed"
+                          )
+                        }}
+                      {{else}}
+                        {{t "alexandria.document-details.version.new"}}
+                      {{/if}}
                     </span>
                     <br />
                     {{~await (resolve-user file.createdByUser)~}}
@@ -357,7 +408,9 @@
                       {{on "click" file.download.perform}}
                     >
                       <UkIcon @icon="download" />
-                      <span hidden>{{t "alexandria.download"}}</span>
+                      <span class="uk-hidden-visually">
+                        {{t "alexandria.download"}}
+                      </span>
                     </button>
                   </span>
                 </li>
@@ -389,12 +442,19 @@
                           (concat "alexandria.esign.types." request.displayType)
                         }}
                       {{/if}}
-                      <span
-                        class="uk-label {{request.statusLabelClass}}"
-                        data-test-history-request-status
-                      >
-                        {{t (concat "alexandria.esign.status." request.status)}}
-                      </span>
+                      {{#let
+                        (t (concat "alexandria.esign.status." request.status))
+                        as |statusText|
+                      }}
+                        <span
+                          class={{request.statusTextClass}}
+                          {{uk-tooltip statusText}}
+                          data-test-history-request-status
+                        >
+                          <UkIcon @icon={{request.statusIcon}} @ratio={{0.8}} />
+                          <span class="uk-hidden-visually">{{statusText}}</span>
+                        </span>
+                      {{/let}}
                       {{! Every poll saves a running request, the time is only
                         meaningful once finished }}
                       {{#unless request.isActive}}
@@ -414,12 +474,6 @@
                       {{/unless}}
                     </div>
                   </span>
-                  {{#if entry.file}}
-                    {{! The version the request was started on }}
-                    <span class="uk-flex uk-flex-middle">
-                      <FileInfo @file={{entry.file}} />
-                    </span>
-                  {{/if}}
                 </li>
               {{/let}}
             {{/if}}
