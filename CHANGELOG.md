@@ -1,3 +1,10 @@
+## [11.0.3](https://github.com/projectcaluma/ember-alexandria/compare/v11.0.2...v11.0.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* refresh document list after move-copy fallback ([#1328](https://github.com/projectcaluma/ember-alexandria/issues/1328)) ([2111c43](https://github.com/projectcaluma/ember-alexandria/commit/2111c43b2ab56c9bf329da75e4546ad3dd783b81))
+
 ## [11.0.2](https://github.com/projectcaluma/ember-alexandria/compare/v11.0.1...v11.0.2) (2026-10-28)
 
 
