@@ -54,7 +54,339 @@ module("Integration | Component | single-document-details", function (hooks) {
       .hasText(this.selectedDocument.createdByGroup);
 
     assert.dom("[data-test-delete]").exists();
+    // Without the sign button, delete takes a whole row
+    assert.dom("[data-test-delete-container]").hasClass("uk-width-1-1");
     assert.dom("[data-test-file-download-link]").exists();
+  });
+
+  [
+    ["deepsign", "Sign (QES)", true],
+    ["local", "Sign (AES)", true],
+    ["other", "Sign", false],
+  ].forEach(([backend, label, help]) => {
+    test(`sign button with backend ${backend}`, async function (assert) {
+      const config = this.engine.lookup("service:alexandria-config");
+      config.enableSignatures = true;
+      config.signatureBackend = backend;
+      // Signature history
+      stub(this.engine.lookup("service:store"), "query").resolves([]);
+      const file = {
+        variant: "original",
+        name: "some-file.pdf",
+        download: { perform: fake() },
+        fileTypeInfo: { label: "PDF", icon: "file-pdf" },
+      };
+      this.selectedDocument = {
+        title: "Test",
+        category: { color: "#F00" },
+        latestFile: { value: file },
+        files: [file],
+        canSign: true,
+      };
+
+      await render(
+        hbs`<SingleDocumentDetails @document={{this.selectedDocument}} />`,
+        { owner: this.engine },
+      );
+
+      assert.dom("[data-test-sign]").hasText(label);
+      // Delete fits next to the sign button
+      assert
+        .dom("[data-test-delete-container]")
+        .doesNotHaveClass("uk-width-1-1");
+      if (help) {
+        assert.dom("[data-test-sign-help]").exists();
+      } else {
+        assert.dom("[data-test-sign-help]").doesNotExist();
+      }
+    });
+  });
+
+  test("it resumes polling a running signature request", async function (assert) {
+    this.engine.lookup("service:alexandria-config").enableSignatures = true;
+    const request = {
+      id: "1",
+      isActive: true,
+      status: "requested",
+      reload: fake(() => {
+        // Confirmed in the meantime
+        request.isActive = false;
+        request.status = "done";
+      }),
+    };
+    stub(this.engine.lookup("service:store"), "query").callsFake((model) =>
+      Promise.resolve(model === "signature-request" ? [request] : []),
+    );
+    const success = stub(this.engine.lookup("service:notification"), "success");
+    const file = {
+      variant: "original",
+      name: "some-file.pdf",
+      download: { perform: fake() },
+      fileTypeInfo: { label: "PDF", icon: "file-pdf" },
+    };
+    this.selectedDocument = {
+      title: "Test",
+      category: { color: "#F00" },
+      latestFile: { value: file },
+      files: [file],
+      reload: fake.resolves(),
+      hasMany: () => ({ reload: fake.resolves() }),
+    };
+
+    await render(
+      hbs`<SingleDocumentDetails @document={{this.selectedDocument}} />`,
+      { owner: this.engine },
+    );
+
+    assert.ok(request.reload.calledOnce, "the request was polled");
+    assert.ok(success.calledOnce, "the signature is reported");
+    assert.ok(this.selectedDocument.reload.called, "the document was reloaded");
+  });
+
+  test("it shows versions and own requests as history", async function (assert) {
+    this.engine.lookup("service:alexandria-config").enableSignatures = true;
+    const original = {
+      id: "original",
+      variant: "original",
+      name: "decision.pdf",
+      checksum: "sha256:original",
+      createdAt: new Date(2026, 11, 1, 16, 0),
+      download: { perform: fake() },
+      fileTypeInfo: { label: "PDF", icon: "file-pdf" },
+    };
+    const signed = {
+      ...original,
+      id: "signed",
+      checksum: "sha256:signed",
+      createdAt: new Date(2026, 11, 1, 16, 10),
+    };
+    const signature = {
+      id: "signature",
+      kind: "signature",
+      isCurrent: true,
+      signedFileId: "signed",
+    };
+    const done = {
+      id: "done",
+      kind: "signature",
+      status: "done",
+      isActive: false,
+      statusTextClass: "uk-text-success",
+      statusIcon: "check",
+      sourceFileId: "original",
+      createdAt: new Date(2026, 11, 1, 16, 5),
+      modifiedAt: new Date(2026, 11, 1, 16, 9),
+    };
+    const rejected = {
+      id: "rejected",
+      kind: "stamp",
+      status: "rejected",
+      isActive: false,
+      statusTextClass: "uk-text-danger",
+      statusIcon: "ban",
+      sourceFileId: "signed",
+      createdAt: new Date(2026, 11, 1, 16, 20),
+      modifiedAt: new Date(2026, 11, 1, 16, 21),
+    };
+    stub(this.engine.lookup("service:store"), "query").callsFake((model) =>
+      Promise.resolve(model === "signature" ? [signature] : [done, rejected]),
+    );
+    this.selectedDocument = {
+      title: "Test",
+      category: { color: "#F00" },
+      latestFile: { value: signed },
+      files: [signed, original],
+    };
+
+    await render(
+      hbs`<SingleDocumentDetails @document={{this.selectedDocument}} />`,
+      { owner: this.engine },
+    );
+
+    // Newest first: rejected request, signed version, original version. The
+    // done request is shown by the signed version.
+    const entries = [...this.element.querySelectorAll(".version-history > li")];
+    assert.deepEqual(
+      entries.map((entry) => entry.getAttribute("data-test-history-request")),
+      ["rejected", null, null],
+    );
+    assert
+      .dom("[data-test-history-request-status]")
+      .hasText("Rejected", "the request is its own event with its result");
+    assert
+      .dom("[data-test-history-request-finished-at]")
+      .hasText("12/01/2026, 04:21 PM", "finished requests show when");
+    // Started on the version below it, no need to repeat it
+    assert
+      .dom(entries[0].querySelector("[data-test-file-info]"))
+      .doesNotExist();
+    assert
+      .dom(entries[1].querySelector("[data-test-signature='signature']"))
+      .exists("the signature is shown at the version it created");
+    assert
+      .dom(entries[1].querySelector("[data-test-version-label]"))
+      .hasText("Signed", "the version says why it exists");
+    assert
+      .dom(entries[2].querySelector("[data-test-version-label]"))
+      .hasText("New version");
+    assert.dom("[data-test-history-own-requests]").exists();
+  });
+
+  test("it shows when the signatures are no longer current", async function (assert) {
+    this.engine.lookup("service:alexandria-config").enableSignatures = true;
+    const version = (id, minute) => ({
+      id,
+      variant: "original",
+      name: "decision.pdf",
+      createdAt: new Date(2026, 11, 1, 16, minute),
+      download: { perform: fake() },
+      fileTypeInfo: { label: "PDF", icon: "file-pdf" },
+    });
+    const signed = version("signed", 10);
+    const replaced = version("replaced", 30);
+    const signature = {
+      id: "signature",
+      kind: "signature",
+      isCurrent: false,
+      signedFileId: "signed",
+    };
+    stub(this.engine.lookup("service:store"), "query").callsFake((model) =>
+      Promise.resolve(model === "signature" ? [signature] : []),
+    );
+    this.selectedDocument = {
+      title: "Test",
+      category: { color: "#F00" },
+      latestFile: { value: replaced },
+      files: [replaced, signed, version("original", 0)],
+    };
+
+    await render(
+      hbs`<SingleDocumentDetails @document={{this.selectedDocument}} />`,
+      { owner: this.engine },
+    );
+
+    assert.dom("[data-test-current-signatures]").exists();
+    assert.dom("[data-test-no-current-signatures]").exists();
+    assert
+      .dom("[data-test-invalidating-version]")
+      .includesText("12/01/2026, 04:30 PM", "the version after the signed one");
+  });
+
+  test("it hides signatures if they are not enabled", async function (assert) {
+    // Enabled in the dummy app
+    this.engine.lookup("service:alexandria-config").enableSignatures = false;
+    const query = stub(this.engine.lookup("service:store"), "query");
+    const file = {
+      id: "1",
+      variant: "original",
+      name: "decision.pdf",
+      download: { perform: fake() },
+      fileTypeInfo: { label: "PDF", icon: "file-pdf" },
+    };
+    this.selectedDocument = {
+      title: "Test",
+      category: { color: "#F00" },
+      latestFile: { value: file },
+      files: [file],
+    };
+
+    await render(
+      hbs`<SingleDocumentDetails @document={{this.selectedDocument}} />`,
+      { owner: this.engine },
+    );
+
+    assert.notOk(
+      query.args.some(([model]) => model.startsWith("signature")),
+      "no signatures are fetched",
+    );
+    assert.dom("[data-test-current-signatures]").doesNotExist();
+    assert.dom("[data-test-history-own-requests]").doesNotExist();
+    assert.dom("[data-test-sign]").doesNotExist();
+    assert.dom("[data-test-version-label]").hasText("New version");
+  });
+
+  test("it keeps polling after the dialog is closed", async function (assert) {
+    this.engine.lookup("service:alexandria-config").enableSignatures = true;
+    const store = this.engine.lookup("service:store");
+    stub(store, "query").resolves([]);
+    stub(store, "peekAll").returns([]);
+    const request = {
+      isActive: true,
+      status: "requested",
+      save: fake.resolves(),
+      reload: fake(() => {
+        // Confirmed on the phone after the dialog was closed
+        request.isActive = false;
+        request.status = "done";
+      }),
+    };
+    stub(store, "createRecord").returns(request);
+    const success = stub(this.engine.lookup("service:notification"), "success");
+    const file = {
+      id: "1",
+      variant: "original",
+      name: "decision.pdf",
+      download: { perform: fake() },
+      fileTypeInfo: { label: "PDF", icon: "file-pdf" },
+    };
+    this.selectedDocument = {
+      title: "Test",
+      category: { color: "#F00" },
+      latestFile: { value: file },
+      files: [file],
+      canSign: true,
+      reload: fake.resolves(),
+    };
+
+    await render(
+      hbs`<SingleDocumentDetails @document={{this.selectedDocument}} />`,
+      { owner: this.engine },
+    );
+    // Delete fits next to the sign button
+    assert.dom("[data-test-delete-container]").doesNotHaveClass("uk-width-1-1");
+    await click("[data-test-sign]");
+    await click("[data-test-sign-close]");
+
+    assert.ok(request.reload.calledOnce, "the request was polled");
+    assert.ok(success.calledOnce, "the signature is reported");
+    assert.ok(this.selectedDocument.reload.called, "the document was reloaded");
+  });
+
+  test("it reloads the history after a failed signature", async function (assert) {
+    this.engine.lookup("service:alexandria-config").enableSignatures = true;
+    const store = this.engine.lookup("service:store");
+    stub(store, "query").resolves([]);
+    stub(store, "peekAll").returns([]);
+    stub(store, "createRecord").returns({
+      // e.g. the PDF can't be signed, the request ended as `failed`
+      save: fake.rejects(new Error("400")),
+      rollbackAttributes: fake(),
+    });
+    stub(this.engine.lookup("service:notification"), "danger");
+    const file = {
+      id: "1",
+      variant: "original",
+      name: "some-file.pdf",
+      download: { perform: fake() },
+      fileTypeInfo: { label: "PDF", icon: "file-pdf" },
+    };
+    this.selectedDocument = {
+      title: "Test",
+      category: { color: "#F00" },
+      latestFile: { value: file },
+      files: [file],
+      canSign: true,
+      reload: fake.resolves(),
+      hasMany: () => ({ reload: fake.resolves() }),
+    };
+
+    await render(
+      hbs`<SingleDocumentDetails @document={{this.selectedDocument}} />`,
+      { owner: this.engine },
+    );
+    await click("[data-test-sign]");
+
+    assert.ok(this.selectedDocument.reload.called, "the history was reloaded");
   });
 
   test("delete document", async function (assert) {

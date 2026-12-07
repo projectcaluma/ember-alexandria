@@ -1,0 +1,21 @@
+{{#if this.status.value.available}}
+  <br />
+  {{#if this.status.value.account.connectedAt}}
+    <p data-test-deepsign-connected>
+      DeepSign connected since
+      {{format-date this.status.value.account.connectedAt}}
+    </p>
+  {{/if}}
+  <UkButton
+    @size="small"
+    @onClick={{this.connect.perform}}
+    @loading={{this.connect.isRunning}}
+    data-test-connect-deepsign
+  >
+    {{if
+      this.status.value.account.connectedAt
+      "Reconnect my organisation"
+      "Connect my organisation"
+    }}
+  </UkButton>
+{{/if}}

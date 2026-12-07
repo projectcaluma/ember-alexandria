@@ -28,6 +28,12 @@ alexandria:
     move-failed-fallback: |-
       Sie haben keine Rechte {count, plural, one {das Dokument "{documentTitle}"} other {die Dokumente}} nach "{categoryName}" zu verschieben.
       Möchten Sie {count, plural, one {es} other {diese}} stattdessen nach "{categoryName}" kopieren?
+    sign-document: "Beim Anfordern der Signatur ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
+    sign-timeout: "Die Signatur wurde nicht rechtzeitig bestätigt. Bitte versuchen Sie es erneut."
+    sign-expired: "Die Signatur wurde nicht rechtzeitig bestätigt. Falls Sie sie danach bestätigt haben, erscheint sie in einigen Minuten im Verlauf."
+    sign-rejected: "Die Signatur wurde abgelehnt."
+    sign-outdated: "Das Dokument wurde während dem Signieren geändert. Bitte signieren Sie die aktuelle Version."
+    sign-failed: "Die Signatur konnte nicht ins Dokument eingefügt werden."
 
   success:
     delete-document: "Das Dokument wurde erfolgreich gelöscht."
@@ -40,6 +46,7 @@ alexandria:
     move-document: "{count, plural, one {Das Dokument wurde} other {# Dokumente wurden}} erfolgreich verschoben"
     copy-document: "{count, plural, one {Das Dokument wurde} other {# Dokumente wurden}} erfolgreich kopiert"
     convert-pdf: "Dokument wurde erfolgreich umgewandelt."
+    sign: "Dokument wurde erfolgreich signiert."
 
   category-nav:
     all-files: "Alle Dokumente"
@@ -91,6 +98,7 @@ alexandria:
       title: "Tags"
       add: "Hinzufügen"
     version:
+      new: "Neue Version"
       filename: "Dateiname"
       checksum: "Checksumme"
     file-type: "Dateityp"
@@ -113,3 +121,53 @@ alexandria:
 
   tag-filter:
     empty: "Keine Tags..."
+
+  esign:
+    sign: "Signieren"
+    sign-label:
+      deepsign: "Signieren (QES)"
+      local: "Signieren (FES)"
+    sign-help:
+      deepsign: "Erstellt eine qualifizierte elektronische Signatur (QES) nach ZertES. Sie ist der eigenhändigen Unterschrift gleichgestellt. Sie bestätigen die Signatur in der DeepID-App."
+      local: "Nur für die Entwicklung: erstellt eine fortgeschrittene elektronische Signatur (FES) mit einem selbst signierten Zertifikat, ohne Bestätigung. Sie ist der eigenhändigen Unterschrift nicht gleichgestellt."
+    title: "Signatur"
+    waiting: "Warten auf die Bestätigung der Signatur..."
+    registration-required: "Sie müssen sich zuerst beim Signaturanbieter registrieren. Starten Sie die Signatur danach erneut."
+    open-action-url: "Öffnen"
+    close: "Schliessen"
+    signer: "Name im Signaturzertifikat"
+    signed: "Signiert"
+    stamped: "Gestempelt"
+    invalid: "Nicht in aktueller Version"
+    status-since: "Status seit"
+    request-title:
+      signature: "Signaturanfrage"
+      stamp: "Stempelanfrage"
+    signature-help: "In dieser Version enthaltene Signatur"
+    invalid-help: "Das Dokument wurde danach geändert, die Signatur ist nicht mehr Teil der aktuellen Version."
+    replace:
+      title: "Neue Version ohne Signaturen"
+      message: "Die aktuelle Version enthält Signaturen oder Stempel. Die neue Version enthält sie nicht mehr, sie bleiben nur in den bisherigen Versionen erhalten."
+      cancel: "Abbrechen"
+      confirm: "Trotzdem ersetzen"
+    history:
+      title: "Signaturen in der aktuellen Version"
+      created-here: "Es werden nur in dieser Anwendung erstellte Signaturen angezeigt."
+      own-requests: "Es werden nur Ihre eigenen Signaturanfragen angezeigt."
+      none-current: "Die aktuelle Version enthält keine Signaturen mehr."
+      changed: "Geändert am {date} von {user}."
+    types:
+      stamp: "Stempel"
+      timestamp: "Zeitstempel"
+      advanced: "Fortgeschrittene Signatur (FES)"
+      qualified: "Qualifizierte Signatur (QES)"
+    status:
+      open: "Offen"
+      requested: "Wartet auf Bestätigung"
+      done: "Abgeschlossen"
+      expired: "Zeit abgelaufen, wird geprüft"
+      timeout: "Zeit abgelaufen"
+      rejected: "Abgelehnt"
+      registration_required: "Registrierung erforderlich"
+      outdated: "Dokument geändert"
+      failed: "Fehlgeschlagen"

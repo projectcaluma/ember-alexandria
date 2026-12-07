@@ -290,6 +290,9 @@ documentListLinkTo(document) {
 
 - `enablePDFConversion`: Set to `true` to enable docx/odt to pdf conversion. Make sure the backend is enabled aswell.
 - `enableWebDAV`: Set to `true` to enable docx/xlsx editing with WebDAV. Make sure the backend is enabled aswell.
+- `enableSignatures`: Set to `true` to enable signing PDFs and showing signatures and stamps created in alexandria. Requires the `esign` module in the backend, the models `signature-request`, `signature` and `deepsign-service-account` in the host app and the icons `stamp` and `file-signature`.
+- `signatureBackend`: Signature backend of alexandria, `local` or `deepsign`, matching `ALEXANDRIA_ESIGN_BACKEND`. The sign button shows the signature level of the backend with an explanation (`deepsign`: qualified, `local`: advanced), so the user knows which signature they create. For another backend, add the translations `alexandria.esign.sign-label.<backend>` and `alexandria.esign.sign-help.<backend>`. Without it, the button only says "Sign".
+- `stampMark`: Slug of the mark for documents to be stamped, requires `enableSignatures`. Its icon turns green once the document is stamped. Stamped documents without this mark get a green `stamp` icon. The mark only shows the intent, stamping is up to the host, see [Stamping documents](https://github.com/projectcaluma/alexandria#stamping-documents) in the alexandria README.
 - `allowedWebDAVMimeTypes`: Sets the allowed editable mime types (default: docx, xlsx). Make sure the list is the same as in the backend.
 - `namespace`: Set to API namespace
 - `zipDownloadHost`: Set if the ZIP download is different
