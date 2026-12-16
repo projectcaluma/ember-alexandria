@@ -35,6 +35,8 @@ alexandria:
     sign-rejected: "The signature was rejected."
     sign-outdated: "The document was changed during signing. Please sign the latest version."
     sign-failed: "The signature could not be added to the document."
+    stamp-document: "While stamping the document, an error occured. Please try again."
+    stamp-documents: "{count, plural, one {# document} other {# documents}} could not be stamped: {titles}"
 
   success:
     delete-document: "Document deleted successfully"
@@ -48,6 +50,7 @@ alexandria:
     copy-document: "{count, plural, one {Document} other {# documents}} copied successfully"
     convert-pdf: "Document converted successfully."
     sign: "Document signed successfully."
+    stamp-document: "{count, plural, one {Document} other {# documents}} stamped successfully."
 
   category-nav:
     all-files: "All documents"
@@ -126,6 +129,13 @@ alexandria:
 
   esign:
     sign: "Sign"
+    stamp: "Stamp"
+    stamp-documents:
+      title: "Stamp {count, plural, one {document} other {documents}}"
+      message: 'Stamp {count, plural, one {document "{title}"} other {# documents}}?'
+      skipped: "{count, plural, one {# document is already stamped and will be skipped.} other {# documents are already stamped and will be skipped.}}"
+      not-possible: "Only possible if all selected documents are PDFs and you are allowed to stamp them."
+      cancel: "Cancel"
     title: "Signature"
     waiting: "Waiting for the signature to be confirmed..."
     registration-required: "You have to register with the signature provider first. Afterwards, start the signature again."

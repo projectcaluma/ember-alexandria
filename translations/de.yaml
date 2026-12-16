@@ -34,6 +34,8 @@ alexandria:
     sign-rejected: "Die Signatur wurde abgelehnt."
     sign-outdated: "Das Dokument wurde während dem Signieren geändert. Bitte signieren Sie die aktuelle Version."
     sign-failed: "Die Signatur konnte nicht ins Dokument eingefügt werden."
+    stamp-document: "Beim Stempeln des Dokumentes ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
+    stamp-documents: "{count, plural, one {# Dokument konnte} other {# Dokumente konnten}} nicht gestempelt werden: {titles}"
 
   success:
     delete-document: "Das Dokument wurde erfolgreich gelöscht."
@@ -47,6 +49,7 @@ alexandria:
     copy-document: "{count, plural, one {Das Dokument wurde} other {# Dokumente wurden}} erfolgreich kopiert"
     convert-pdf: "Dokument wurde erfolgreich umgewandelt."
     sign: "Dokument wurde erfolgreich signiert."
+    stamp-document: "{count, plural, one {Das Dokument wurde} other {# Dokumente wurden}} erfolgreich gestempelt."
 
   category-nav:
     all-files: "Alle Dokumente"
@@ -124,6 +127,13 @@ alexandria:
 
   esign:
     sign: "Signieren"
+    stamp: "Stempeln"
+    stamp-documents:
+      title: "{count, plural, one {Dokument} other {Dokumente}} stempeln"
+      message: '{count, plural, one {Dokument "{title}"} other {# Dokumente}} stempeln?'
+      skipped: "{count, plural, one {# Dokument ist bereits gestempelt und wird übersprungen.} other {# Dokumente sind bereits gestempelt und werden übersprungen.}}"
+      not-possible: "Nur möglich, wenn alle ausgewählten Dokumente PDFs sind und Sie sie stempeln dürfen."
+      cancel: "Abbrechen"
     title: "Signatur"
     waiting: "Warten auf die Bestätigung der Signatur..."
     registration-required: "Sie müssen sich zuerst beim Signaturanbieter registrieren. Starten Sie die Signatur danach erneut."
