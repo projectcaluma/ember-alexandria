@@ -17,6 +17,7 @@ export default class DocumentModel extends Model {
   @attr content; // needed for upload
   // read only, signatures created in alexandria
   @attr canSign; // whether the user can sign the latest file
+  @attr canStamp; // whether the user can stamp the latest file
   @attr isSigned; // latest file contains a signature
   @attr isStamped; // latest file contains a stamp
 

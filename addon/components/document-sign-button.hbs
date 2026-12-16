@@ -1,0 +1,66 @@
+{{#if this.displayButton}}
+  <div>
+    <UkButton
+      @size="small"
+      @onClick={{this.sign.perform}}
+      @loading={{this.sign.isRunning}}
+      class="uk-width-1"
+      data-test-sign
+    >
+      {{t "alexandria.esign.sign"}}
+    </UkButton>
+  </div>
+{{/if}}
+
+<UkModal
+  @visible={{this.dialogVisible}}
+  @onHide={{this.hideDialog}}
+  {{did-update this.resumePolling @runningRequest}}
+  as |Modal|
+>
+  <Modal.header>
+    <strong class="uk-modal-title">{{t "alexandria.esign.title"}}</strong>
+  </Modal.header>
+
+  <Modal.body>
+    {{#if this.request.isActive}}
+      <p data-test-sign-waiting>
+        <UkSpinner class="uk-margin-small-right" />
+        {{t "alexandria.esign.waiting"}}
+      </p>
+    {{else if (eq this.request.status "registration_required")}}
+      <p data-test-sign-registration>
+        {{t "alexandria.esign.registration-required"}}
+      </p>
+    {{/if}}
+
+    {{#if this.request.actionUrl}}
+      {{#if this.actionUrlQrCode.value}}
+        <div class="uk-margin">
+          <img
+            src={{this.actionUrlQrCode.value}}
+            alt={{this.request.actionUrl}}
+            data-test-sign-qr-code
+          />
+        </div>
+      {{/if}}
+      <a
+        href={{this.request.actionUrl}}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="uk-button uk-button-primary"
+        data-test-sign-action-url
+      >
+        {{t "alexandria.esign.open-action-url"}}
+      </a>
+    {{/if}}
+  </Modal.body>
+
+  <Modal.footer>
+    <UkButton
+      @label={{t "alexandria.esign.close"}}
+      @onClick={{this.hideDialog}}
+      data-test-sign-close
+    />
+  </Modal.footer>
+</UkModal>

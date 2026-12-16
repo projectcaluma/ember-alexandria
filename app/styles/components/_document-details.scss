@@ -78,3 +78,9 @@
     }
   }
 }
+
+// the last button takes the whole row if it would be alone
+// (a bound `uk-width` class causes a resize loop in uk-grid)
+.document-actions > :last-child:nth-child(odd) {
+  width: 100%;
+}

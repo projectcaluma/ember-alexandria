@@ -314,6 +314,70 @@ export default class AlexandriaDocumentsService extends Service {
     return states;
   }
 
+  stampDocument = task(
+    { enqueue: true, maxConcurrency: 3 },
+    async (document) => {
+      const result = { document };
+      let request;
+
+      try {
+        await document.latestFile.promise;
+        request = this.store.createRecord("signature-request", {
+          sourceFile: document.latestFile.value,
+          kind: "stamp",
+        });
+        await request.save();
+      } catch (error) {
+        request?.unloadRecord();
+        result.error = error;
+      }
+
+      // Also after an error, the document may have changed
+      try {
+        await document.reload({ include: "files" });
+      } catch (error) {
+        console.error(error);
+      }
+
+      return result;
+    },
+  );
+
+  /**
+   * Stamps the latest file of one or multiple documents.
+   *
+   * @param {Array<Object>} documents The document instances.
+   */
+  async stamp(documents) {
+    const results = await Promise.all(
+      documents.map((document) => this.stampDocument.perform(document)),
+    );
+    const failed = results.filter(({ error }) => error);
+    const count = results.length - failed.length;
+
+    if (count) {
+      this.notification.success(
+        this.intl.t("alexandria.success.stamp-document", { count }),
+      );
+    }
+
+    if (failed.length && documents.length === 1) {
+      new ErrorHandler(this, failed[0].error).notify(
+        "alexandria.errors.stamp-document",
+      );
+    } else if (failed.length) {
+      failed.forEach(({ error }) => console.error(error));
+      this.notification.danger(
+        this.intl.t("alexandria.errors.stamp-documents", {
+          count: failed.length,
+          titles: failed.map(({ document }) => document.title).join(", "),
+          // escape the titles, notifications render HTML
+          htmlSafe: true,
+        }),
+      );
+    }
+  }
+
   /**
    * Clears the document selection
    */

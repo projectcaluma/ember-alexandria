@@ -241,4 +241,56 @@ module("Unit | Service | alexandria-documents", function (hooks) {
     assert.ok(requests[2].url.includes("documents"));
     assert.ok(requests[3].url.includes("files"));
   });
+
+  test("it stamps documents", async function (assert) {
+    const service = this.engine.lookup("service:alexandria-documents");
+    const notification = this.engine.lookup("service:notification");
+    const success = fake();
+    const danger = fake();
+    Object.defineProperty(notification, "success", { value: success });
+    Object.defineProperty(notification, "danger", { value: danger });
+
+    let running = 0;
+    let maxRunning = 0;
+    const unloadRecord = fake();
+    const createRecord = fake((_, { sourceFile }) => ({
+      unloadRecord,
+      async save() {
+        running++;
+        maxRunning = Math.max(maxRunning, running);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        running--;
+        if (sourceFile.id === "2") {
+          throw new Error("failed");
+        }
+      },
+    }));
+    service.store = { createRecord };
+
+    const documents = ["1", "2", "3", "4", "5"].map((id) => ({
+      id,
+      title: `<b>${id}</b>`,
+      latestFile: { value: { id } },
+      reload: fake.resolves(),
+    }));
+
+    await service.stamp(documents);
+
+    assert.strictEqual(maxRunning, 3, "at most 3 at the same time");
+    assert.deepEqual(createRecord.args[0], [
+      "signature-request",
+      { sourceFile: { id: "1" }, kind: "stamp" },
+    ]);
+    assert.ok(unloadRecord.calledOnce, "the failed request was removed");
+    assert.ok(
+      documents.every(({ reload }) => reload.calledOnce),
+      "all documents were reloaded",
+    );
+    assert.strictEqual(success.args[0][0], "4 documents stamped successfully.");
+    assert.strictEqual(
+      danger.args[0][0].toString(),
+      "1 document could not be stamped: &lt;b&gt;2&lt;/b&gt;",
+      "titles are escaped",
+    );
+  });
 });

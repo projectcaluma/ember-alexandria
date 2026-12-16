@@ -28,6 +28,7 @@ export default class DocumentSerializer extends LocalizedSerializer {
 
     // read only
     delete json.data.attributes["can-sign"];
+    delete json.data.attributes["can-stamp"];
     delete json.data.attributes["is-signed"];
     delete json.data.attributes["is-stamped"];
 

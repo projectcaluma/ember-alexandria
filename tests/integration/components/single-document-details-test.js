@@ -1,6 +1,7 @@
 import { render, click, fillIn, waitFor } from "@ember/test-helpers";
 import { tracked } from "@glimmer/tracking";
 import { setupRenderingTest } from "dummy/tests/helpers";
+import { takesWholeRow } from "dummy/tests/helpers/takes-whole-row";
 import { hbs } from "ember-cli-htmlbars";
 import { setupMirage } from "ember-cli-mirage/test-support";
 import { setFlatpickrDate } from "ember-flatpickr/test-support/helpers";
@@ -55,7 +56,7 @@ module("Integration | Component | single-document-details", function (hooks) {
 
     assert.dom("[data-test-delete]").exists();
     // Without the sign button, delete takes a whole row
-    assert.dom("[data-test-delete-container]").hasClass("uk-width-1-1");
+    assert.ok(takesWholeRow("[data-test-delete-container]"));
     assert.dom("[data-test-file-download-link]").exists();
   });
 
@@ -262,6 +263,85 @@ module("Integration | Component | single-document-details", function (hooks) {
     assert.dom("[data-test-version-label]").hasText("New version");
   });
 
+  test.each(
+    "it shows the sign and stamp button individually",
+    [
+      // [config, document, sign, stamp]
+      [{}, {}, true, true],
+      [{ enableSignButton: false }, {}, false, true],
+      [{ enableStampButton: false }, {}, true, false],
+      [{ enableSignatures: false }, {}, false, false],
+      [{}, { canSign: false }, false, true],
+      [{}, { canStamp: false }, true, false],
+      [{}, { isStamped: true }, true, false],
+    ],
+    async function (assert, [config, document, sign, stamp]) {
+      Object.assign(this.engine.lookup("service:alexandria-config"), {
+        enableSignatures: true,
+        ...config,
+      });
+      stub(this.engine.lookup("service:store"), "query").resolves([]);
+      this.selectedDocument = {
+        title: "Test",
+        files: [],
+        canSign: true,
+        canStamp: true,
+        ...document,
+      };
+
+      await render(
+        hbs`<SingleDocumentDetails @document={{this.selectedDocument}} />`,
+        { owner: this.engine },
+      );
+
+      assert.dom("[data-test-sign]").exists({ count: sign ? 1 : 0 });
+      assert.dom("[data-test-stamp]").exists({ count: stamp ? 1 : 0 });
+    },
+  );
+
+  test("it stamps the document after the confirmation", async function (assert) {
+    const query = stub(this.engine.lookup("service:store"), "query");
+    query.resolves([]);
+    this.engine.lookup("service:alexandria-config").enableSignatures = true;
+    const stamp = stub(
+      this.engine.lookup("service:alexandria-documents"),
+      "stamp",
+    ).callsFake(async () => {
+      // Reloaded by the service, hides the button
+      this.selectedDocument.isStamped = true;
+    });
+    this.refreshDocumentList = fake();
+    this.selectedDocument = new (class {
+      title = "Decision";
+      files = [];
+      canStamp = true;
+      @tracked isStamped = false;
+    })();
+
+    await render(
+      hbs`<SingleDocumentDetails
+  @document={{this.selectedDocument}}
+  @refreshDocumentList={{this.refreshDocumentList}}
+/>`,
+      { owner: this.engine },
+    );
+    query.resetHistory();
+    await click("[data-test-stamp]");
+
+    assert
+      .dom("[data-test-stamp-message]")
+      .hasText('Stamp document "Decision"?');
+    assert.ok(stamp.notCalled, "nothing is stamped before the confirmation");
+
+    await click("[data-test-stamp-confirm]");
+
+    assert.deepEqual(stamp.args, [[[this.selectedDocument]]]);
+    assert.ok(query.called, "the history was reloaded");
+    assert.ok(this.refreshDocumentList.calledOnce, "the list was refreshed");
+    assert.dom("[data-test-stamp]").doesNotExist();
+    assert.dom(".uk-modal.uk-open", document.body).doesNotExist();
+  });
+
   test("it keeps polling after the dialog is closed", async function (assert) {
     this.engine.lookup("service:alexandria-config").enableSignatures = true;
     const store = this.engine.lookup("service:store");
@@ -300,7 +380,7 @@ module("Integration | Component | single-document-details", function (hooks) {
       { owner: this.engine },
     );
     // Delete fits next to the sign button
-    assert.dom("[data-test-delete-container]").doesNotHaveClass("uk-width-1-1");
+    assert.notOk(takesWholeRow("[data-test-delete-container]"));
     await click("[data-test-sign]");
     await click("[data-test-sign-close]");
 
