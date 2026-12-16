@@ -275,10 +275,11 @@
 
   <hr />
 
-  <ul uk-accordion="multiple: true">
+  <ul uk-accordion="multiple: true" class="uk-accordion-default">
     <li class="uk-open">
       <a class="uk-accordion-title" href="#">
-        {{~t "alexandria.document-details.version-history"~}}
+        {{t "alexandria.document-details.version-history"}}
+        <span uk-accordion-icon></span>
       </a>
       <div class="uk-accordion-content">
         <ul class="uk-list uk-list-divider version-history">
