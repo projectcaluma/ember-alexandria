@@ -18,7 +18,10 @@
   {{#if @selectedDocuments.length}}
     <MarkManager @documents={{@selectedDocuments}} class="uk-margin" />
 
-    <div class="uk-grid uk-grid-small uk-child-width-1-2" uk-grid>
+    <div
+      class="document-actions uk-grid uk-grid-small uk-child-width-1-2"
+      uk-grid
+    >
       <div>
         <UkButton
           @size="small"
@@ -31,7 +34,12 @@
         </UkButton>
       </div>
 
-      <div>
+      <DocumentStampButton
+        @documents={{@selectedDocuments}}
+        @onFinish={{@refreshDocumentList}}
+      />
+
+      <div data-test-delete-container>
         <DocumentDeleteButton
           @docsToDelete={{@selectedDocuments}}
           as |showDialog|

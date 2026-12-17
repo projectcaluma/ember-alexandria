@@ -1,0 +1,58 @@
+{{#if this.displayButton}}
+  <div>
+    <UkButton
+      @size="small"
+      @disabled={{not this.canStampAll}}
+      @title={{unless
+        this.canStampAll
+        (t "alexandria.esign.stamp-documents.not-possible")
+      }}
+      @onClick={{this.showDialog}}
+      class="uk-width-1"
+      data-test-stamp
+    >
+      {{t "alexandria.esign.stamp"}}
+    </UkButton>
+  </div>
+{{/if}}
+
+<UkModal @visible={{this.dialogVisible}} @onHide={{this.hideDialog}} as |Modal|>
+  <Modal.header>
+    <strong class="uk-modal-title">
+      {{t
+        "alexandria.esign.stamp-documents.title"
+        count=this.documentsToStamp.length
+      }}
+    </strong>
+  </Modal.header>
+
+  <Modal.body>
+    <p data-test-stamp-message>
+      {{t
+        "alexandria.esign.stamp-documents.message"
+        count=this.documentsToStamp.length
+        title=(get this.documentsToStamp "0.title")
+      }}
+      {{#if this.skippedCount}}
+        {{t "alexandria.esign.stamp-documents.skipped" count=this.skippedCount}}
+      {{/if}}
+    </p>
+  </Modal.body>
+
+  <Modal.footer>
+    <div class="uk-flex uk-flex-between">
+      <UkButton
+        @label={{t "alexandria.esign.stamp-documents.cancel"}}
+        @onClick={{this.hideDialog}}
+        data-test-stamp-cancel
+      />
+      <UkButton
+        @color="primary"
+        @label={{t "alexandria.esign.stamp"}}
+        @onClick={{this.stamp.perform}}
+        @loading={{this.stamp.isRunning}}
+        data-test-stamp-confirm
+      />
+    </div>
+  </Modal.footer>
+</UkModal>

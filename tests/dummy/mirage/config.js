@@ -36,6 +36,9 @@ export default function makeServer(config) {
       this.resource("tags", { except: ["delete"] });
       this.resource("marks", { only: ["index", "show"] });
 
+      this.get("/signatures", () => ({ data: [] }));
+      this.get("/signature-requests", () => ({ data: [] }));
+
       this.get("/files/:id");
       this.post("/files", function (schema, request) {
         const attrs = Object.fromEntries(request.requestBody.entries());
