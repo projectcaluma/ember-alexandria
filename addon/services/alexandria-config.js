@@ -17,6 +17,9 @@ export default class AlexandriaConfigService extends Service {
   // Hide the buttons individually, both require `enableSignatures`
   enableSignButton = true;
   enableStampButton = true;
+  // Signature backend of alexandria, "local" or "deepsign", matching
+  // `ALEXANDRIA_ESIGN_BACKEND`. Selects the label of the sign button
+  signatureBackend = undefined;
   // Slug of the mark for documents to be stamped, its icon turns green once
   // the document is stamped
   stampMark = undefined;

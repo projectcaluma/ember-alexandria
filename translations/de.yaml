@@ -134,6 +134,12 @@ alexandria:
       skipped: "{count, plural, one {# Dokument ist bereits gestempelt und wird übersprungen.} other {# Dokumente sind bereits gestempelt und werden übersprungen.}}"
       not-possible: "Nur möglich, wenn alle ausgewählten Dokumente PDFs sind und Sie sie stempeln dürfen."
       cancel: "Abbrechen"
+    sign-label:
+      deepsign: "Signieren (QES)"
+      local: "Signieren (FES)"
+    sign-help:
+      deepsign: "Erstellt eine qualifizierte elektronische Signatur (QES) nach ZertES. Sie ist der eigenhändigen Unterschrift gleichgestellt. Sie bestätigen die Signatur in der DeepID-App."
+      local: "Nur für die Entwicklung: erstellt eine fortgeschrittene elektronische Signatur (FES) mit einem selbst signierten Zertifikat, ohne Bestätigung. Sie ist der eigenhändigen Unterschrift nicht gleichgestellt."
     title: "Signatur"
     waiting: "Warten auf die Bestätigung der Signatur..."
     registration-required: "Sie müssen sich zuerst beim Signaturanbieter registrieren. Starten Sie die Signatur danach erneut."
