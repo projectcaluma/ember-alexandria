@@ -1,3 +1,16 @@
+# [11.1.0](https://github.com/projectcaluma/ember-alexandria/compare/v11.0.3...v11.1.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* **accordion:** add class required after breaking change in 3.25.0 ([409598a](https://github.com/projectcaluma/ember-alexandria/commit/409598aca525d9ddb5b9277e48c00db94e5fd38f))
+
+
+### Features
+
+* **esign:** add digital signatures ([2e5ca1c](https://github.com/projectcaluma/ember-alexandria/commit/2e5ca1cf75b783aa7a1c5dbeab210a986f0629ae))
+* **esign:** show stamp action in ui ([fcfcb65](https://github.com/projectcaluma/ember-alexandria/commit/fcfcb65c3837c3b26e102a52db0862447b87d997))
+
 ## [11.0.3](https://github.com/projectcaluma/ember-alexandria/compare/v11.0.2...v11.0.3) (2026-12-07)
 
 
